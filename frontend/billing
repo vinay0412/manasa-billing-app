@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Sales Billing - Manasa Electronics</title>
+  <meta charset="UTF-8">
+  <style>
+    body { font-family: Arial, sans-serif; margin: 40px; background: #f8f8f8; }
+    h2 { color: #2c3e50; }
+    form { background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px #ccc; max-width: 400px; margin-bottom: 30px;}
+    label { display: block; margin-top: 10px; }
+    input, select { width: 95%; padding: 8px; margin-top: 5px; border-radius: 4px; border: 1px solid #ccc; }
+    button { background: #2c3e50; color: #fff; border: none; padding: 10px 20px; margin-top: 20px; border-radius: 4px; cursor: pointer; }
+    table { width: 100%; background: #fff; border-radius: 8px; box-shadow: 0 2px 4px #ccc; border-collapse: collapse; margin-top: 30px;}
+    th, td { border: 1px solid #ccc; padding: 8px; text-align: center; }
+    th { background: #2c3e50; color: #fff; }
+  </style>
+</head>
+<body>
+  <h2>Sales Billing</h2>
+  <form id="billingForm">
+    <label>Customer Name: <input type="text" id="customerName" required></label>
+    <label>Item Name: <input type="text" id="itemName" required></label>
+    <label>Quantity: <input type="number" id="quantity" min="1" value="1" required></label>
+    <label>Rate: <input type="number" id="rate" min="1" value="1" required></label>
+    <label>Discount: <input type="number" id="discount" min="0" value="0"></label>
+    <button type="submit">Add Bill</button>
+  </form>
+
+  <table id="billsTable">
+    <thead>
+      <tr>
+        <th>Bill No</th>
+        <th>Date</th>
+        <th>Time</th>
+        <th>Customer Name</th>
+        <th>Item Name</th>
+        <th>Quantity</th>
+        <th>Rate</th>
+        <th>Amount</th>
+        <th>Discount</th>
+        <th>Grand Total</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- Bills will appear here -->
+    </tbody>
+  </table>
+
+  <script>
+    let bills = [];
+    // Load bills from browser storage if available
+    if(localStorage.getItem('bills')) {
+      bills = JSON.parse(localStorage.getItem('bills'));
+    }
+
+    function formatDateTime() {
+      const now = new Date();
+      const date = now.toISOString().split('T')[0];
+      const time = now.toTimeString().split(' ')[0];
+      return { date, time };
+    }
+
+    function addBillToTable(bill) {
+      const table = document.getElementById('billsTable').getElementsByTagName('tbody')[0];
+      const row = table.insertRow();
+      Object.values(bill).forEach(value => {
+        const cell = row.insertCell();
+        cell.textContent = value;
+      });
+    }
+
+    function renderBills() {
+      const table = document.getElementById('billsTable').getElementsByTagName('tbody')[0];
+      table.innerHTML = '';
+      bills.forEach(addBillToTable);
+    }
+
+    document.getElementById('billingForm').onsubmit = function(e) {
+      e.preventDefault();
+      const { date, time } = formatDateTime();
+      const billNo = bills.length + 1;
+      const customerName = document.getElementById('customerName').value;
+      const itemName = document.getElementById('itemName').value;
+      const quantity = parseInt(document.getElementById('quantity').value, 10);
+      const rate = parseFloat(document.getElementById('rate').value);
+      const discount = parseFloat(document.getElementById('discount').value) || 0;
+      const amount = quantity * rate;
+      const grandTotal = amount - discount;
+
+      const bill = {
+        'Bill No': billNo,
+        'Date': date,
+        'Time': time,
+        'Customer Name': customerName,
+        'Item Name': itemName,
+        'Quantity': quantity,
+        'Rate': rate,
+        'Amount': amount,
+        'Discount': discount,
+        'Grand Total': grandTotal
+      };
+
+      bills.push(bill);
+      localStorage.setItem('bills', JSON.stringify(bills));
+      renderBills();
+      this.reset();
+    };
+
+    renderBills();
+  </script>
+</body>
+</html>
